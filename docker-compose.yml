@@ -1,0 +1,89 @@
+services:
+  ml:
+    build:
+      context: .
+      dockerfile: src/holidaybox_ml/Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      BASE_DIR: /app
+      PG_CONN: ${DOCKER_PG_CONN:-postgresql://holidaybox:holidaybox@db:5432/holidaybox}
+      PG_SCHEMA: ${PG_SCHEMA:-public}
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ml_api:
+    build:
+      context: .
+      dockerfile: src/holidaybox_ml_api/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      BASE_DIR: /app
+      PG_CONN: ${DOCKER_PG_CONN:-postgresql://holidaybox:holidaybox@db:5432/holidaybox}
+      PG_SCHEMA: ${PG_SCHEMA:-public}
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+    depends_on:
+      ml:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: holidaybox
+      POSTGRES_PASSWORD: holidaybox
+      POSTGRES_DB: holidaybox
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "holidaybox"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+  
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-}
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  db_data:
