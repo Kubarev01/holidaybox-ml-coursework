@@ -1,14 +1,16 @@
-import { Activity, Database, LineChart, RefreshCw } from "lucide-react";
+import { Activity, Database, LineChart, LogOut, RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
 
 type ShellProps = {
   apiStatus: "checking" | "ok" | "error";
   onTrain: () => void;
+  onLogout: () => void;
   isTraining: boolean;
+  username: string;
   children: ReactNode;
 };
 
-export function Shell({ apiStatus, onTrain, isTraining, children }: ShellProps) {
+export function Shell({ apiStatus, onTrain, onLogout, isTraining, username, children }: ShellProps) {
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -27,6 +29,9 @@ export function Shell({ apiStatus, onTrain, isTraining, children }: ShellProps) 
             <Database size={16} />
             <span>{apiStatus === "ok" ? "API работает" : apiStatus === "checking" ? "Проверка API" : "API недоступен"}</span>
           </div>
+          <div className="status-pill">
+            <span>{username}</span>
+          </div>
           <button
             className="button secondary"
             onClick={onTrain}
@@ -35,6 +40,9 @@ export function Shell({ apiStatus, onTrain, isTraining, children }: ShellProps) 
           >
             {isTraining ? <Activity size={16} /> : <RefreshCw size={16} />}
             <span>{isTraining ? "Обучение" : "Переобучить"}</span>
+          </button>
+          <button className="icon-button" onClick={onLogout} title="Выйти" type="button">
+            <LogOut size={16} />
           </button>
         </div>
       </header>

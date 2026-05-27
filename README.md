@@ -11,6 +11,7 @@
 - `ml_api` - сервис пользовательского API прогноза, FastAPI на порту `8000`.
 - `src/frontend` - React-интерфейс на Vite, по умолчанию `http://localhost:5173`.
 - `db` - Postgres для исходных таблиц, результатов обучения и результатов прогнозов.
+- `redis` - хранилище refresh-токенов и blacklist отозванных JWT.
 - `pgadmin` - веб-интерфейс для просмотра Postgres.
 
 Оба backend-сервиса используют общие директории:
@@ -39,8 +40,13 @@ curl http://localhost:8001/train
 Прогноз:
 
 ```bash
+TOKEN=$(curl -s -X POST http://localhost:8000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"admin"}' | python -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')
+
 curl -X POST http://localhost:8000/forecast \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" \
   -d '{
     "model_version": "latest",
     "store_ids": [1, 2, 3],
@@ -64,7 +70,13 @@ pip install -e ".[test]"
 ```bash
 export PG_CONN="postgresql://holidaybox:holidaybox@localhost:5432/holidaybox"
 export PG_SCHEMA="public"
+export REDIS_URL="redis://localhost:6379/0"
+export JWT_SECRET_KEY="<your-random-secret>"
+export AUTH_USERNAME="admin"
+export AUTH_PASSWORD="admin"
 ```
+
+Access JWT живет 10 минут. Refresh JWT хранится в Redis 7 дней, `/auth/logout` добавляет access/refresh токены в blacklist по `jti`.
 
 Загрузить датасет:
 

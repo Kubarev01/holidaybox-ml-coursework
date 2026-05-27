@@ -3,12 +3,18 @@ services:
     build:
       context: .
       dockerfile: src/holidaybox_ml/Dockerfile
+    env_file:
+      - .env
     ports:
       - "8001:8001"
     environment:
       BASE_DIR: /app
       PG_CONN: ${DOCKER_PG_CONN:-postgresql://holidaybox:holidaybox@db:5432/holidaybox}
       PG_SCHEMA: ${PG_SCHEMA:-public}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env or shell}
+      AUTH_USERNAME: ${AUTH_USERNAME:-admin}
+      AUTH_PASSWORD: ${AUTH_PASSWORD:-admin}
       PYTHONUNBUFFERED: "1"
     volumes:
       - ./data:/app/data
@@ -28,18 +34,26 @@ services:
     build:
       context: .
       dockerfile: src/holidaybox_ml_api/Dockerfile
+    env_file:
+      - .env
     ports:
       - "8000:8000"
     environment:
       BASE_DIR: /app
       PG_CONN: ${DOCKER_PG_CONN:-postgresql://holidaybox:holidaybox@db:5432/holidaybox}
       PG_SCHEMA: ${PG_SCHEMA:-public}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env or shell}
+      AUTH_USERNAME: ${AUTH_USERNAME:-admin}
+      AUTH_PASSWORD: ${AUTH_PASSWORD:-admin}
       PYTHONUNBUFFERED: "1"
     volumes:
       - ./data:/app/data
       - ./artifacts:/app/artifacts
     depends_on:
       ml:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
@@ -65,6 +79,18 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
     restart: unless-stopped
   
   pgadmin:

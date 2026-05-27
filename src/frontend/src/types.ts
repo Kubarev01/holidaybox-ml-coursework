@@ -53,3 +53,19 @@ export type TrainResponse = {
   trained_stores: number;
   metrics_summary: Record<string, number>;
 };
+
+export type LoginRequest = {
+  username: string;
+  password: string;
+};
+
+export type TokenPair = {
+  access_token: string;
+  refresh_token: string;
+  token_type: "bearer";
+  expires_in: number;
+};
+
+export type UserResponse = {
+  username: string;
+};

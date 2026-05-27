@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from holidaybox_ml_api.routers import health, forecast
+from holidaybox_ml_api.routers import auth, forecast, health
 
 app = FastAPI(title="HolidayBox ML API")
 
@@ -16,4 +16,5 @@ app.add_middleware(
 )
 
 app.include_router(health.router, prefix="/health", tags=["health"])
+app.include_router(auth.router, prefix="/auth", tags=["auth"])
 app.include_router(forecast.router, tags=["forecast"])

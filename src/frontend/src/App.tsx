@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
-import { fetchForecast, health, trainModels } from "./api";
+import { fetchForecast, getAccessToken, health, logout, me, trainModels } from "./api";
 import { DetailPanel } from "./components/DetailPanel";
 import { ForecastChart } from "./components/ForecastChart";
 import { ForecastForm, type ForecastFormState } from "./components/ForecastForm";
 import { ForecastTable } from "./components/ForecastTable";
+import { LoginPage } from "./components/LoginPage";
 import { Shell } from "./components/Shell";
 import { SummaryCards } from "./components/SummaryCards";
 import type { ForecastResponse, TrainResponse } from "./types";
@@ -14,6 +15,7 @@ const today = new Date();
 const defaultStart = toDateInputValue(nextFriday(today));
 
 export function App() {
+  const [username, setUsername] = useState<string | null>(null);
   const [apiStatus, setApiStatus] = useState<"checking" | "ok" | "error">("checking");
   const [form, setForm] = useState<ForecastFormState>({
     storeIds: [1, 2, 3, 4, 5, 6],
@@ -27,6 +29,16 @@ export function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [isTraining, setIsTraining] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  useEffect(() => {
+    if (!getAccessToken()) {
+      return;
+    }
+
+    me()
+      .then((user) => setUsername(user.username))
+      .catch(() => setUsername(null));
+  }, []);
 
   useEffect(() => {
     health()
@@ -94,8 +106,25 @@ export function App() {
     }
   };
 
+  const handleLogout = async () => {
+    await logout();
+    setUsername(null);
+    setForecast(null);
+    setMessage(null);
+  };
+
+  if (!username) {
+    return <LoginPage onLogin={setUsername} />;
+  }
+
   return (
-    <Shell apiStatus={apiStatus} onTrain={handleTrain} isTraining={isTraining}>
+    <Shell
+      apiStatus={apiStatus}
+      onTrain={handleTrain}
+      onLogout={handleLogout}
+      isTraining={isTraining}
+      username={username}
+    >
       <div className="content-grid">
         <ForecastForm
           value={form}

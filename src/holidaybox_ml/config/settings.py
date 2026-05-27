@@ -25,7 +25,13 @@ class Settings(BaseSettings):
     hf_sales_tables: list[str] = ["train", "stores", "features", "test"]
     pg_schema: str = "public"
 
-    horizon_weeks: int = 7
+    redis_url: str = "redis://localhost:6379/0"
+    jwt_algorithm: str = "HS256"
+    jwt_secret_key: str
+    jwt_access_token_expire_minutes: int = 10
+    jwt_refresh_token_expire_days: int = 7
+    auth_username: str
+    auth_password: str
 
     @property
     def data_dir(self) -> Path:

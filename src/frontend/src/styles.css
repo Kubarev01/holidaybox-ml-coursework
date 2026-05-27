@@ -37,6 +37,53 @@ button:disabled {
   min-height: 100vh;
 }
 
+.login-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 18px;
+  background:
+    linear-gradient(135deg, rgba(15, 118, 110, 0.1), transparent 34%),
+    #eef2f7;
+}
+
+.login-panel {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 420px);
+  padding: 24px;
+}
+
+.login-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  color: #ffffff;
+  background: #0f766e;
+}
+
+.login-heading h1,
+.login-heading p {
+  margin: 0;
+}
+
+.login-heading h1 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.login-heading p {
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.login-submit {
+  margin-top: 4px;
+}
+
 .topbar {
   position: sticky;
   top: 0;
@@ -548,6 +595,10 @@ td {
 
   .summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .topbar-actions {
+    flex-wrap: wrap;
   }
 
   .store-grid {
