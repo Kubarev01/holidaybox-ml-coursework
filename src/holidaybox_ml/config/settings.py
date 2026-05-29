@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     auth_username: str
     auth_password: str
 
+    horizon_weeks: int = 1
+
     @property
     def data_dir(self) -> Path:
         return self.base_dir / "data"
